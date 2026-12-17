@@ -169,8 +169,8 @@ textarea.inp{height:110px;padding:10px;font-size:12px;font-family:ui-monospace,m
 .pick{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .ck{width:24px;height:24px;border-radius:8px;border:1px solid var(--muted);flex:none;display:grid;place-items:center}
 .pick.on .ck{background:var(--ink);border-color:var(--ink);color:#fff}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(238,237,234,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 6px calc(8px + var(--sb));display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-#nav button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:6px 0;width:100%;min-width:0;color:#9a9c94}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(238,237,234,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 14px calc(8px + var(--sb));display:flex;justify-content:space-between;align-items:flex-start}
+#nav button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:6px 2px;flex:none;color:#9a9c94}
 #nav button svg{width:22px;height:22px;flex:none;display:block}
 #nav button span{font-size:8px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip;line-height:1}
 #nav button.on{color:var(--ink)}
@@ -183,11 +183,11 @@ textarea.inp{height:110px;padding:10px;font-size:12px;font-family:ui-monospace,m
 .hbar .tr i{display:block;height:100%;background:var(--ink);border-radius:0 4px 4px 0}
 .hbar .tr b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--sageD)}
 .hbar .n{text-align:right;color:var(--char);font-variant-numeric:tabular-nums;font-weight:500}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:8px;column-gap:2px;text-align:center;align-items:center}
 .cal .h{font-size:9px;letter-spacing:.14em;color:var(--muted);font-weight:600}
-.cal .d{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.cal .d{width:32px;height:32px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1}
 .cal .d.on{background:var(--sage);font-weight:600}
-.cal .d.today{outline:1.5px solid var(--ink)}
+.cal .d.tdy{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .empty{padding:26px 20px;text-align:center;border:1px dashed var(--muted);border-radius:18px;color:var(--muted);line-height:1.5}
 .empty b{display:block;color:var(--ink);text-transform:uppercase;letter-spacing:.12em;font-size:13px;margin-bottom:6px}
 .note{font-size:11px;color:var(--muted);line-height:1.5}
@@ -782,7 +782,7 @@ function weightChart(goal){const w=weightsSorted().slice(-30);const W=320,H=170,
   return `<svg class="chart" viewBox="0 0 ${W} ${H}">${grid}${gl}<path d="${line}" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}<text x="${pl}" y="${H-5}">${fmt(w[0].date)}</text>${w.length>1?`<text x="${W-pr}" y="${H-5}" text-anchor="end">${fmt(w[w.length-1].date)}</text>`:''}</svg>`}
 function monthCal(){const now=new Date(),y=now.getFullYear(),m=now.getMonth();const first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),off=(first.getDay()+6)%7;const done=new Set(S.sessions.map(s=>ymd(new Date(s.date))));
   let h=(LANG==='en'?['M','T','W','T','F','S','S']:['L','M','M','J','V','S','D']).map(d=>`<div class="h">${d}</div>`).join('');for(let i=0;i<off;i++)h+='<div></div>';
-  for(let d=1;d<=days;d++){const iso=ymd(new Date(y,m,d));h+=`<div class="d ${done.has(iso)?'on':''} ${d===now.getDate()?'today':''}">${d}</div>`}return `<div class="cal">${h}</div>`}
+  for(let d=1;d<=days;d++){const iso=ymd(new Date(y,m,d));h+=`<div class="d ${done.has(iso)?'on':''} ${d===now.getDate()?'tdy':''}">${d}</div>`}return `<div class="cal">${h}</div>`}
 
 /* ───────── salud: ciclo, agua y comidas ───────── */
 const todayISO=()=>ymd(new Date());
