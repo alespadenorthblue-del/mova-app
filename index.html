@@ -1565,11 +1565,20 @@ function speakOne(u){return new Promise(res=>{const safety=setTimeout(res,7000);
     const x=new SpeechSynthesisUtterance(u.text);x.lang=u.lang;x.rate=u.lang.startsWith('en')?1.05:1.1;x.onend=x.onerror=fin;speechSynthesis.speak(x)}catch(e){fin()}})}
 async function pump(){const g=vgen;vpump=true;while(vq.length&&g===vgen){await speakOne(vq.shift())}if(g===vgen)vpump=false}
 function speak(text,lang,flush){if(!text)return;if(flush){vgen++;vq=[];vpump=false;stopSpeech()}vq.push({text,lang});if(!vpump)pump()}
-function coach(t,flush){if(S.profile.coach)speak(t,'en-US',flush)}
+const VL=()=>LANG==='en'?'en-US':'es-ES';
+const CP={en:{go:["Let's go!","Let's get it!","Come on, let's get it!","Here we go!"],count:{3:'Three',2:'Two',1:'One'},last:'Last set!',well:'Well done!',
+  more:['One more push! Five more seconds.','Five more seconds. One more!','Almost there! One more push!'],time:'Time! Well done!',ten:'Ten seconds left!',
+  end:['Pain is temporary. Pride is forever.','One step closer to greatness.','Strong body, stronger mind.','You showed up, and that is what matters.','Discipline today, results tomorrow.','Every rep counts. You did it.','Your future self will thank you.','Small steps, big changes.','You are stronger than you think.','Consistency beats perfection.']},
+ es:{go:['¡Vamos!','¡Dale, que se puede!','¡Arrancamos!','¡Vamos con todo!'],count:{3:'Tres',2:'Dos',1:'Uno'},last:'¡Última serie!',well:'¡Muy bien!',
+  more:['¡Uno más! Cinco segundos más.','Cinco segundos. ¡Uno más!','¡Ya casi! ¡Un empujón más!'],time:'¡Tiempo! ¡Muy bien!',ten:'¡Quedan diez segundos!',
+  end:['El dolor es temporal. El orgullo es eterno.','Un paso más cerca de la grandeza.','Cuerpo fuerte, mente más fuerte.','Viniste, y eso es lo que importa.','Disciplina hoy, resultados mañana.','Cada repetición cuenta. Lo lograste.','Tu yo del futuro te lo va a agradecer.','Pasos chicos, cambios grandes.','Sos más fuerte de lo que pensás.','La constancia le gana a la perfección.']}};
+const C=()=>CP[LANG==='en'?'en':'es'];
+function coach(t,flush){if(S.profile.coach)speak(t,VL(),flush)}
+function countNow(n){if(!S.profile.coach){beep(n===1?740:660,.09);return}vgen++;vq=[];vpump=false;stopSpeech();
+  try{const T=isNative()&&plug('TextToSpeech');if(T){T.speak({text:C().count[n],lang:VL(),rate:1.15,pitch:1,volume:1,category:'playback'}).catch(()=>{});return}
+  if(window.speechSynthesis){const x=new SpeechSynthesisUtterance(C().count[n]);x.lang=VL();x.rate=1.2;speechSynthesis.speak(x)}else beep(n===1?740:660,.09)}catch(e){beep(660,.09)}}
 function sayEs(t,flush){if(S.profile.voice)speak(L(t),LANG==='en'?'en-US':'es-ES',flush)}
 const pickOne=a=>a[Math.floor(Math.random()*a.length)];
-const GO=["Let's go!","Let's get it!","Let's go!","Come on, let's get it!"];
-const COUNT={3:'Three',2:'Two',1:'One'};
 function beep(f=880,d=.12,v=.18){if(!S.profile.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d+.02)}catch(e){}}
 function vib(p){if(S.profile.vibrate&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 async function keepAwake(on){try{if(on&&navigator.wakeLock)wakeLock=await navigator.wakeLock.request('screen');else if(!on&&wakeLock){await wakeLock.release();wakeLock=null}}catch(e){}}
@@ -1584,16 +1593,16 @@ function buildSteps(r){const steps=[{kind:'prep',secs:5}];const items=r.items.fi
 function startPlayer(id){const r=S.routines.find(x=>x.id===id);if(!r||!r.items.length){toast('Agregá ejercicios primero');return}
   closeSheet();unlockAudio();
   P={r,steps:buildSteps(r),i:0,running:true,endAt:0,remain:0,t0:Date.now(),pausedAt:0,paused:0,stepT0:Date.now(),lastSec:-1,works:0,done:[]};
-  P.totalWork=P.steps.filter(s=>s.kind==='work').length;keepAwake(true);statusBar(true);enterStep(0);P.timer=setInterval(tick,200)}
+  P.totalWork=P.steps.filter(s=>s.kind==='work').length;keepAwake(true);statusBar(true);enterStep(0);P.timer=setInterval(tick,100)}
 function nextWork(i){for(let k=i+1;k<P.steps.length;k++)if(P.steps[k].kind==='work')return P.steps[k];return null}
 function enterStep(i,back){const prev=P.steps[P.i];P.i=i;const st=P.steps[i];P.stepT0=Date.now();P.lastSec=-1;P.saidMore=false;
   if(st.secs){P.remain=st.secs;P.endAt=Date.now()+st.secs*1000}
   const fromWork=!back&&prev&&prev!==st&&prev.kind==='work';
   if(st.kind==='prep'){const nx=nextWork(i);sayEs(nx?'Prepárate. Primer ejercicio: '+nx.ex.name:'Prepárate',true)}
-  else if(st.kind==='work'){beep(990,.2);vib(200);let t=pickOne(GO);if(st.sets>1&&st.set===st.sets)t='Last set! '+t;if(fromWork)t='Well done! '+t;coach(t,true)}
+  else if(st.kind==='work'){beep(990,.2);vib(200);let t=pickOne(C().go);if(st.sets>1&&st.set===st.sets)t=C().last+' '+t;if(fromWork)t=C().well+' '+t;coach(t,true)}
   else if(st.kind==='rest'){beep(520,.2);vib([80,60,80]);const nx=nextWork(i);
     const msg=!nx?'Descanso':(prev&&prev.ex&&nx.ex.id===prev.ex.id)?`Descanso. Serie ${nx.set} de ${nx.sets}`:'Descanso. Sigue: '+nx.ex.name;
-    if(fromWork&&S.profile.coach){coach('Well done!',true);sayEs(msg)}else sayEs(msg,true)}
+    if(fromWork&&S.profile.coach){coach(C().well,true);sayEs(msg)}else sayEs(msg,true)}
   drawPlayer()}
 const RC=2*Math.PI*46;
 function tick(){if(!P||!P.running)return;const st=P.steps[P.i];
@@ -1601,8 +1610,8 @@ function tick(){if(!P||!P.running)return;const st=P.steps[P.i];
   if(!st.secs){const n=$('#plnum');if(n)n.textContent=fmtClock((Date.now()-P.stepT0)/1000);return}
   const rem=(P.endAt-Date.now())/1000;P.remain=rem;if(rem<=0){goStep(P.i+1);return}
   const s=Math.ceil(rem);if(s!==P.lastSec){P.lastSec=s;
-    if(st.kind!=='work'&&s<=3&&s>=1&&st.secs>=4){if(S.profile.coach)coach(COUNT[s],true);else beep(s===1?740:660,.09)}
-    else if(st.kind==='work'){if(s===5&&st.secs>=15&&!P.saidMore){P.saidMore=true;coach(pickOne(['One more push! Five more seconds.','Five more seconds. One more!','Almost there! One more push!']),true)}else if(s<=3&&s>=1)beep(s===1?740:660,.07,.12)}
+    if(st.kind!=='work'&&s<=3&&s>=1&&st.secs>=4){countNow(s)}
+    else if(st.kind==='work'){if(s===5&&st.secs>=15&&!P.saidMore){P.saidMore=true;coach(pickOne(C().more),true)}else if(s<=3&&s>=1)beep(s===1?740:660,.07,.12)}
     const n=$('#plnum');if(n)n.textContent=fmtSecs(s)}
   const ring=$('#plring');if(ring)ring.style.strokeDashoffset=String(RC*(1-rem/st.secs))}
 function goStep(i){const cur=P.steps[P.i];if(cur?.kind==='work'){P.works++;P.done.push(cur.ex.id)}if(i>=P.steps.length){finish(true);return}enterStep(Math.max(0,i))}
@@ -1637,11 +1646,11 @@ function drawPlayer(){const st=P.steps[P.i],r=P.r,nx=nextWork(P.i);
 function finish(complete){if(!P)return;clearInterval(P.timer);const secs=Math.round((Date.now()-P.t0-P.paused-(P.running?0:Date.now()-P.pausedAt))/1000);
   const r=P.r,works=complete?P.totalWork:P.works;const sets={};P.done.forEach(id=>{const g=groupOf(exById[id]);if(g)sets[g]=(sets[g]||0)+1});
   S.sessions.push({id:uid(),date:new Date().toISOString(),routineId:r.id,name:r.name,cat:r.cat,secs,exercises:works,sets,kcal:Math.round(metOf(r.key,r.cat)*kgNow()*secs/3600)});save();
-  beep(880,.15);setTimeout(()=>beep(1175,.3),160);vib([100,80,100,80,240]);coach('Well done! Pain is temporary. Pride is forever.',true);
+  beep(880,.15);setTimeout(()=>beep(1175,.3),160);vib([100,80,100,80,240]);const endP=pickOne(C().end);coach(C().well+' '+endP,true);
   const ws=weekStats(),nm=(S.profile.name||'').trim();
   $('#player-root').innerHTML=`<div class="pl done"><div class="label" style="opacity:.6">Clase terminada</div><div class="big">Bien hecho${nm?`,<br>${esc(nm)}`:''}</div>
    <div style="font-size:13px;opacity:.8;text-transform:uppercase;letter-spacing:.14em">${esc(r.name)}</div>
-   <div class="label" style="opacity:.55;margin-top:18px;letter-spacing:.24em">Pain is temporary · Pride is forever</div>
+   <div class="label endp" style="opacity:.6;margin-top:18px;letter-spacing:.2em;line-height:1.6">${esc(endP)}</div>
    <div class="row3"><div><div class="v">${Math.max(1,Math.round(secs/60))}</div><div class="label" style="opacity:.6">minutos</div></div><div><div class="v">${S.sessions[S.sessions.length-1].kcal}</div><div class="label" style="opacity:.6">kcal</div></div><div><div class="v">${ws.min}</div><div class="label" style="opacity:.6">min semana</div></div></div>
    <button class="btn white" data-a="pldone">Volver al inicio</button></div>`;
   P=null;keepAwake(false)}
@@ -1677,8 +1686,8 @@ function swTick(){if(view!=='stopwatch')return;
   if(swMode==='tm'&&TM.running){const rem=Math.max(0,(TM.endAt-Date.now())/1000);const t=$('#tmt');if(t){t.textContent=fmtClock(Math.ceil(rem));$('#tmring').style.strokeDashoffset=RC*(1-rem/TM.dur)}}}
 setInterval(swTick,60);
 function tmCheck(){if(!TM.running)return;const rem=(TM.endAt-Date.now())/1000,s=Math.ceil(rem);
-  if(rem<=0){TM.running=false;TM.remain=TM.dur;clearInterval(TM.iv);beep(880,.15);setTimeout(()=>beep(1175,.35),170);vib([200,100,200,100,400]);coach('Time! Well done!',true);toast('¡Tiempo!');if(!SW.running)keepAwake(false);if(view==='stopwatch')render();return}
-  if(s!==TM.last){TM.last=s;if(s<=3&&s>=1){if(S.profile.coach)coach(COUNT[s],true);else beep(s===1?740:660,.09)}else if(s===10&&TM.dur>=30)coach('Ten seconds left!',true)}}
+  if(rem<=0){TM.running=false;TM.remain=TM.dur;clearInterval(TM.iv);beep(880,.15);setTimeout(()=>beep(1175,.35),170);vib([200,100,200,100,400]);coach(C().time,true);toast('¡Tiempo!');if(!SW.running)keepAwake(false);if(view==='stopwatch')render();return}
+  if(s!==TM.last){TM.last=s;if(s<=3&&s>=1){countNow(s)}else if(s===10&&TM.dur>=30)coach(C().ten,true)}}
 
 /* ───────── nativo (Capacitor) ───────── */
 function isNative(){return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}
@@ -1768,10 +1777,10 @@ const ACT={
    S={...defaults(),...d,profile:{...defProfile(),...d.profile}};save();syncReminders(false);toast('Datos restaurados');render()}catch(e){toast('Ese texto no es un respaldo válido')}},
  reset:async()=>{const v=await ask('¿Borrar todo?','Se eliminan rutinas, sesiones, pesos y fotos. No se puede deshacer.',[['y','Borrar todo','solid'],['n','Cancelar']]);if(v!=='y')return;S=defaults();PH={};savePhotos();save();syncReminders(false);go('home');openOnb()},
  swmode:el=>{swMode=el.dataset.m;render()},
- swgo:()=>{unlockAudio();if(SW.running){SW.acc+=Date.now()-SW.start;SW.running=false;if(!TM.running)keepAwake(false)}else{SW.start=Date.now();SW.running=true;keepAwake(true);if(!SW.acc)coach(pickOne(GO),true)}render()},
+ swgo:()=>{unlockAudio();if(SW.running){SW.acc+=Date.now()-SW.start;SW.running=false;if(!TM.running)keepAwake(false)}else{SW.start=Date.now();SW.running=true;keepAwake(true);if(!SW.acc)coach(pickOne(C().go),true)}render()},
  swlap:()=>{if(SW.running){SW.laps.push(swNow());render()}else{SW.acc=0;SW.laps=[];render()}},
  swsave:()=>{const m=Math.max(1,Math.round(swNow()/60000));ACT.manual();$('#mm').value=m;$('#mn').value='Entrenamiento con cronómetro'},
- tmgo:()=>{unlockAudio();if(TM.running){TM.remain=Math.max(0,(TM.endAt-Date.now())/1000);TM.running=false;clearInterval(TM.iv);if(!SW.running)keepAwake(false)}else{if(TM.remain<=0)TM.remain=TM.dur;TM.endAt=Date.now()+TM.remain*1000;TM.running=true;TM.last=-1;keepAwake(true);if(TM.remain>=TM.dur)coach(pickOne(GO),true);clearInterval(TM.iv);TM.iv=setInterval(tmCheck,100)}render()},
+ tmgo:()=>{unlockAudio();if(TM.running){TM.remain=Math.max(0,(TM.endAt-Date.now())/1000);TM.running=false;clearInterval(TM.iv);if(!SW.running)keepAwake(false)}else{if(TM.remain<=0)TM.remain=TM.dur;TM.endAt=Date.now()+TM.remain*1000;TM.running=true;TM.last=-1;keepAwake(true);if(TM.remain>=TM.dur)coach(pickOne(C().go),true);clearInterval(TM.iv);TM.iv=setInterval(tmCheck,100)}render()},
  tmreset:()=>{TM.running=false;clearInterval(TM.iv);TM.remain=TM.dur;render()},
  tmset:el=>{TM.dur=+el.dataset.v;if(!TM.running)TM.remain=TM.dur;else TM.endAt=Date.now()+TM.dur*1000;render()},
  tmdelta:el=>{const d=+el.dataset.v;TM.dur=clamp(TM.dur+d,5,5940);if(TM.running)TM.endAt+=d*1000;else TM.remain=clamp(TM.remain+d,5,TM.dur);render()},
@@ -1793,7 +1802,7 @@ const ACT={
  cdel:el=>{S.cycle.periods=S.cycle.periods.filter(x=>x.start!==el.dataset.s);save();cycleSheet()},
  perstart:()=>{const t=todayISO();if(!S.cycle.periods.some(x=>x.start===t))S.cycle.periods.push({start:t,end:null});save();syncReminders(false);toast('Registrado. Cuidate mucho hoy');render()},
  perend:()=>{const ci=cycleInfo();if(ci){ci.last.end=todayISO();save();toast('Listo, registrado');render()}},
- water:el=>{const k=todayISO(),v=+el.dataset.v;S.water[k]=Math.max(0,(S.water[k]||0)+v);save();if(v>0&&S.water[k]>=waterGoal()&&S.water[k]-v<waterGoal()){toast('¡Llegaste a tu meta de agua!');coach('Well done!',true)}render()},
+ water:el=>{const k=todayISO(),v=+el.dataset.v;S.water[k]=Math.max(0,(S.water[k]||0)+v);save();if(v>0&&S.water[k]>=waterGoal()&&S.water[k]-v<waterGoal()){toast('¡Llegaste a tu meta de agua!');coach(C().well,true)}render()},
  wusual:el=>{S.profile.waterUsual=el.dataset.v;save();render()},
  wset:()=>waterSheet(),
  wtog:el=>{S.profile.waterRemind=!S.profile.waterRemind;el.querySelector('.sw').classList.toggle('on',S.profile.waterRemind)},
