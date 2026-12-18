@@ -562,6 +562,8 @@ const PRESETS=[
 ['elong_noche','Elongación antes de dormir','movilidad',['flex','bienestar'],[],'Estiramientos suaves para bajar un cambio.',5,5,1,[['y_child',60],['m_lyingham',30,2],['m_glute',30,2],['y_twist',45,2],['y_recbutterfly',60],['y_legsup',90]]],
 ['elong_cadera','Elongación de Cadera y Glúteos','movilidad',['flex','bienestar'],[],'Abrí la cadera y soltá los glúteos.',5,5,1,[['m_9090',45],['m_glute',30,2],['y_pigeon',60,2],['m_frog',45],['y_malasana',40],['y_happybaby',45]]],
 ['elong_hombros','Elongación de Hombros y Pecho','movilidad',['flex','bienestar'],[],'Postura abierta y hombros libres.',5,5,1,[['m_armcircles',30],['m_triceps',30,2],['m_chest',30,2],['y_puppy',45],['m_lat',30,2],['y_fish',45]]],
+['zona_piernas','Full piernas · Tonificación','sinequipo',['tonificar','grasa'],[],'Piernas firmes y definidas: circuito de muchas repeticiones con poco descanso. Sumá mancuernas livianas si querés más intensidad.',15,15,1,[['c_march',45],['b_squat',45,2],['b_reverselunge',40,2],['b_sumosquat',40,2],['b_curtsy',40,2],['b_wallsit',40],['p_innerthigh',40,2],['b_calf',40],['c_jumpsquat',30],['m_hamstring',30,2],['m_quad',30,2]]],
+['zona_piernas_fuerza','Full piernas · Fuerza y músculo','pesas',['tonificar'],['mancuernas'],'Para desarrollar músculo: 3 a 4 series con mancuernas pesadas, de 8 a 12 repeticiones, y que las últimas cuesten. Descansos más largos para rendir en cada serie.',45,45,1,[['b_squat',40],['w_goblet',45,4],['w_rdl',45,4],['w_bulgarian',45,3],['w_lunge',45,3],['w_sumo',45,3],['w_stepup',40,3],['b_calf',40,3],['m_quad',30,2]]],
 ['zona_brazos','Tonificación de brazos','pesas',['tonificar'],[],'Bíceps, tríceps y hombros firmes. Con mancuernas livianas o botellas de agua.',20,20,1,[['m_armcircles',30],['w_curl',40,3],['w_triceps',40,3],['w_lateral',40,3],['w_shoulder',40,2],['b_pushup',30,2],['w_dips',40,2],['m_triceps',30,2]]],
 ['zona_espalda','Espalda fuerte','pesas',['tonificar','core','bienestar'],[],'Espalda definida y mejor postura. Con mancuernas o botellas.',20,20,1,[['y_catcow',40],['w_row',40,3],['w_reverse',40,3],['w_pullover',40,2],['b_superman',40,2],['p_swimming',30,2],['c_birddog',40],['y_puppy',40]]],
 ['zona_abdomen','Full abdominales','sinequipo',['core','tonificar','grasa'],[],'Abdomen completo: recto, oblicuos y transverso, en 2 rondas.',10,10,2,[['p_hundred',45],['c_deadbug',40],['c_bicycle',40],['c_hollow',30],['p_toetaps',40],['c_climbers',30],['c_sideplank',30,2],['y_boat',30],['c_plank',45]]],
@@ -571,7 +573,7 @@ const PRE=Object.fromEntries(PRESETS.map(p=>[p.key,p]));
 
 /* ───────── objetivos y plan (basado en evidencia) ───────── */
 const GOALS={
- tonificar:{t:'Tonificar',s:'Ganar músculo y definir',min:150,rot:['pesas_inferior|banda_gluteos|sin_inferior','pil_core','pesas_superior|sin_superior','pil_gluteos','pesas_full|kb_full|sin_inferior','yoga_power','core_express'],
+ tonificar:{t:'Tonificar',s:'Ganar músculo y definir',min:150,rot:['zona_piernas_fuerza|pesas_inferior|banda_gluteos|zona_piernas','pil_core','pesas_superior|sin_superior','pil_gluteos','pesas_full|kb_full|sin_inferior','yoga_power','core_express'],
   tips:[['Apuntá a 10 o más series por semana para cada grupo muscular: es el rango que mejores resultados mostró.','Schoenfeld y col., 2017'],['Entrená cada zona 2 veces por semana: rinde más que hacerlo una sola vez.','Schoenfeld y col., 2016'],['Los últimos segundos de cada serie tienen que costar. Cuando 40″ te resulten fáciles, subí el peso o pasá a 50″.','Principio de sobrecarga progresiva'],['Series de 30 a 60 segundos funcionan bien para tonificar: por eso tus rutinas vienen con cronómetro.','Schoenfeld, ciencia de la hipertrofia']]},
  grasa:{t:'Bajar grasa',s:'Quemar más y sumar fuerza',min:200,rot:['hiit_15','pesas_full|kb_full|sin_inferior','pil_abdomen','cardio_suave','sin_superior','yoga_power','hiit_15'],
   tips:[['El HIIT baja grasa igual que el cardio continuo, pero te pide alrededor de 40% menos tiempo.','Wewege y col., 2017'],['Sumá fuerza 2 o más días: mantener músculo mientras bajás de peso es clave.','OMS, 2020'],['Pesate siempre igual (a la mañana, antes de desayunar) y mirá la tendencia de la semana, no el número del día.','Buena práctica de seguimiento'],['Para bajar grasa, la meta de la OMS es llegar a 300 minutos de actividad moderada por semana.','OMS, 2020']]},
@@ -617,7 +619,7 @@ const CATIMG={pilates:'leghold',yoga:'crescent',pesas:'weights',sinequipo:'back'
 const POOLS={pilates:['stretch','dancer','leghold','sidelying','back','kneel','flatlay','abs','still','cork'],yoga:['crescent','dog','lunge','reach','sidebend','flatlay','dancer','stretch','cork','mat'],movilidad:['sidebend','reach','cork','mat','stretch','flatlay','lunge','dancer'],pesas:['weights','row','curl','triceps','dark','still'],sinequipo:['kneel','back','abs'],cardio:['dark','abs','curl']};
 function defImg(r){const list=S.routines.filter(x=>x.cat===r.cat),i=Math.max(0,list.indexOf(r)),pool=POOLS[r.cat]||['dark'];return {u:'img/'+pool[i%pool.length]+'.jpg',v:Math.floor(i/pool.length)}}
 const TPH={};
-const KEYPH={zona_brazos:'triceps',zona_espalda:'back',zona_abdomen:'abs',zona_gluteos:'kneel',kb_full:'kbell',mov_espalda:'lowback',elong_hombros:'overhead',pesas_superior:'braid',pil_espalda:'racer',pil_cintura:'sideplank',pil_gluteos:'bridge',pil_banda:'band',pil_postura:'bala',pil_tobilleras:'ankle',elong_espalda:'twist',yoga_manana:'sunroom',yoga_estres:'mudra',yoga_caderas:'sand',yoga_saludo:'sky',yoga_equilibrio:'eagle',yoga_espalda:'cobra',yoga_piernas:'triangle',yoga_vinyasa:'updog',yoga_power:'threeleg',yoga_apertura:'golden',pesas_brazos:'dumbbell',pil_inicial:'kit'};
+const KEYPH={zona_piernas:'lunge',zona_piernas_fuerza:'weights',zona_brazos:'triceps',zona_espalda:'back',zona_abdomen:'abs',zona_gluteos:'kneel',kb_full:'kbell',mov_espalda:'lowback',elong_hombros:'overhead',pesas_superior:'braid',pil_espalda:'racer',pil_cintura:'sideplank',pil_gluteos:'bridge',pil_banda:'band',pil_postura:'bala',pil_tobilleras:'ankle',elong_espalda:'twist',yoga_manana:'sunroom',yoga_estres:'mudra',yoga_caderas:'sand',yoga_saludo:'sky',yoga_equilibrio:'eagle',yoga_espalda:'cobra',yoga_piernas:'triangle',yoga_vinyasa:'updog',yoga_power:'threeleg',yoga_apertura:'golden',pesas_brazos:'dumbbell',pil_inicial:'kit'};
 const photoFor=r=>PH['r:'+r.id]||PH['cat:'+r.cat]||(TPH[r.id]&&TPH[r.id].u)||(KEYPH[r.key]&&'img/'+KEYPH[r.key]+'.jpg')||defImg(r).u;
 const PHPOS={sunroom:'45% 82%'};
 const photoVar=r=>{if(PH['r:'+r.id]||PH['cat:'+r.cat])return '';const v=TPH[r.id]?TPH[r.id].v:KEYPH[r.key]?0:defImg(r).v;const nm=(photoFor(r).match(/img\/(\w+)\.jpg/)||[])[1];if(!v&&PHPOS[nm])return ';background-position:'+PHPOS[nm];return v?`;background-size:165%;background-position:${['30% 25%','70% 70%','50% 85%'][(v-1)%3]}`:''};
@@ -703,15 +705,23 @@ function tile(r,ph,pv){if(ph===undefined){ph=photoFor(r);pv=photoVar(r)}return `
   <div><span class="pill">${CATS[r.cat]}</span></div>
   <div><div class="t">${esc(r.name)}</div><div class="m">${estimate(r)} min · ~${kcalOf(r)} kcal${routineMode(r)==='time'?' · ⏱':''}</div>${r.schedule?.days?.length?`<div class="sch">${esc(schedText(r))}</div>`:''}</div></button>`}
 
+function rtScore(r,q){if(!q)return 1;const pre=r.key&&PRE[r.key];
+  const nm=norm(L(r.name)+' '+r.name),meta=norm([r.desc||'',L(r.desc||''),CATS[r.cat],L(CATS[r.cat]),...(pre?pre.goals.map(g=>GOALS[g].t+' '+L(GOALS[g].t)):[]),...(pre?pre.equip.map(e=>EQUIP[e]+' '+L(EQUIP[e])):[])].join(' ')),
+  ex=norm(r.items.map(it=>{const e=exById[it.exId];return e?e.name+' '+e.en+' '+e.area+' '+L(e.area):''}).join(' '));
+  let sc=0;for(const w of norm(q).split(/\s+/).filter(Boolean)){const v=nm.includes(w)?100:meta.includes(w)?10:ex.includes(w)?1:0;if(!v)return 0;sc+=v}return sc}
+function rtList(){const p=S.profile;const q=rtQ.trim();
+  const list=q?S.routines.map(r=>[r,rtScore(r,q)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]):S.routines.filter(r=>rtCat==='all'?true:rtCat==='goal'?(r.key?matchGoal(r.key,p)&&hasEquip(r.key,p):true):r.cat===rtCat);
+  return `<button class="tile add" data-a="new"><span class="plus">+</span><span class="label" style="color:var(--char)">Nueva rutina</span></button>${tiles(list)}${q&&!list.length?`<p class="note" style="grid-column:1/-1">No encontré rutinas con “${esc(q)}”.</p>`:''}`}
+let rtQ='';
 VIEWS.routines=()=>{const p=S.profile;
-  const list=S.routines.filter(r=>rtCat==='all'?true:rtCat==='goal'?(r.key?matchGoal(r.key,p)&&hasEquip(r.key,p):true):r.cat===rtCat);
   const chips=[...(goalsOf(p).length?[['goal','Para mí']]:[]),['all','Todas'],...Object.entries(CATS)];
   return `<div class="wrap">${header()}
    <div class="label">${S.routines.length} rutinas</div><h1 class="display">Rutinas</h1>
    <div class="sub">Todas vienen con cronómetro y voz de entrenador. Podés editarlas o crear las tuyas.</div>
    <div class="section"><div class="label" style="margin-bottom:10px">Por zona</div><div class="rail">${tiles(ZONAS.map(k=>S.routines.find(r=>r.key===k)).filter(Boolean))}</div></div>
-   <div class="section chips">${chips.map(([k,l])=>`<button class="chip ${rtCat===k?'on':''}" data-a="rtcat" data-c="${k}">${l}</button>`).join('')}</div>
-   <div class="grid" style="margin-top:16px"><button class="tile add" data-a="new"><span class="plus">+</span><span class="label" style="color:var(--char)">Nueva rutina</span></button>${tiles(list)}</div>
+   <div class="section"><input class="search" id="rtq" type="search" placeholder="Buscar: piernas, glúteos, cobra, mancuernas…" value="${esc(rtQ)}"></div>
+   <div class="chips">${chips.map(([k,l])=>`<button class="chip ${rtCat===k?'on':''}" data-a="rtcat" data-c="${k}">${l}</button>`).join('')}</div>
+   <div class="grid" id="rtgrid" style="margin-top:16px">${rtList()}</div>
   </div>`};
 
 VIEWS.routine=()=>{
@@ -1118,7 +1128,7 @@ function waterCard(){const g=waterGoal(),v=waterOn(),p=S.profile,filled=Math.flo
    <div class="glasses">${glasses}</div>
    <div class="row" style="margin-top:14px"><button class="btn sm solid" data-a="water" data-v="250">+ Vaso</button><button class="btn sm" data-a="water" data-v="500">+ ½ litro</button><button class="mini" data-a="water" data-v="-250" aria-label="Quitar un vaso">−</button></div>${extra}</div>`}
 function macroRow(l,v,t,u){return `<div class="gbar"><span>${l}</span><span class="tr"><i style="width:${t?clamp(v/t*100,0,100):0}%"></i></span><span class="n">${Math.round(v)}${t?'/'+t:''}${u}</span></div>`}
-const ZONAS=['zona_brazos','zona_espalda','zona_abdomen','zona_gluteos'];
+const ZONAS=['zona_brazos','zona_espalda','zona_abdomen','zona_gluteos','zona_piernas','zona_piernas_fuerza'];
 const MET_KEY={hiit_15:8,cardio_suave:5,core_express:4,yoga_power:4,yoga_vinyasa:4,yoga_saludo:3.5,pil_burn:4,kb_full:6,full_sculpt:5.5,zona_abdomen:4};
 const MET_CAT={pilates:3,yoga:2.5,pesas:5,sinequipo:4.5,cardio:6,movilidad:2.3};
 const kgNow=()=>currentWeight()||60;
@@ -1829,6 +1839,7 @@ const ACT={
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const f=ACT[el.dataset.a];if(f){e.preventDefault();f(el,e)}});
 document.addEventListener('input',e=>{const el=e.target;
+  if(el.id==='rtq'){rtQ=el.value;$('#rtgrid').innerHTML=rtList();return}
   if(el.id==='libq'){libQ=el.value;$('#liblist').innerHTML=libList();return}
   if(el.id==='pkq'){pickQ=el.value;renderPicker();return}
   if(el.id==='foodq'){foodQ=el.value;foodPick=null;$('#foodlist').innerHTML=foodList();return}
@@ -1895,6 +1906,10 @@ EN={
 'Por zona':'By area','Calorías quemadas hoy':'Calories burned today','Completar perfil':'Complete profile','kcal':'kcal',
 'Entrenamiento de hoy. Completá peso, altura y edad en tu perfil para ver tu gasto total del día.':"Today's workouts. Add your weight, height and age in your profile to see your total daily burn.",
 'Cardio quema grasa':'Fat-burn Cardio','Cardio de punta a punta, sin equipo. Termina con elongación.':'Cardio from start to finish, no equipment. Ends with stretching.','Tres bloques de cardio intenso. Termina con elongación.':'Three blocks of intense cardio. Ends with stretching.','Intervalos intensos: 3 vueltas y elongación al final.':'Intense intervals: 3 rounds and stretching at the end.','Sin saltos, cuida rodillas. 3 vueltas y elongación al final.':'No jumping, easy on the knees. 3 rounds and stretching at the end.','Todavía no entrenaste hoy.':"You haven't trained yet today.",
+'Full piernas · Tonificación':'Full legs · Toning','Full piernas · Fuerza y músculo':'Full legs · Strength & muscle',
+'Piernas firmes y definidas: circuito de muchas repeticiones con poco descanso. Sumá mancuernas livianas si querés más intensidad.':'Firm, defined legs: a high-rep circuit with short rests. Add light dumbbells for more intensity.',
+'Para desarrollar músculo: 3 a 4 series con mancuernas pesadas, de 8 a 12 repeticiones, y que las últimas cuesten. Descansos más largos para rendir en cada serie.':'To build muscle: 3 to 4 sets with heavy dumbbells, 8 to 12 reps, making the last ones hard. Longer rests so you can perform on every set.',
+'Buscar: piernas, glúteos, cobra, mancuernas…':'Search: legs, glutes, cobra, dumbbells…',
 'Pilates Glúteos':'Pilates Glutes','Mat pilates para levantar y dar forma. Un set por lado.':'Mat pilates to lift and shape. One set per side.','Pilates Piernas':'Pilates Legs','Piernas largas y firmes, con estiramiento al final.':'Long, firm legs, with a stretch at the end.','Pilates Abdomen':'Pilates Abs','Abdomen profundo y oblicuos.':'Deep core and obliques.','Pilates Espalda y Postura':'Pilates Back & Posture','Espalda fuerte, hombros abiertos, columna móvil.':'Strong back, open shoulders, mobile spine.','Pilates Full Body':'Pilates Full Body','Dos rondas de cuerpo completo.':'Two full-body rounds.','Pilates para empezar':'Pilates for Beginners','Lo básico, sin apuro. Ideal si recién arrancás.':'The basics, no rush. Ideal if you’re just starting.','Pilates con tobilleras':'Pilates with Ankle Weights','Glúteos y piernas con un extra de carga.':'Glutes and legs with extra load.',
 'Yoga Mañana · Despertar':'Morning Yoga · Wake Up','Un flow suave para empezar el día.':'A gentle flow to start the day.','Yoga Noche · Soltar':'Evening Yoga · Let Go','Posturas largas para bajar un cambio.':'Long holds to wind down.','Yoga Power Flow':'Yoga Power Flow','Yoga dinámico que también fortalece.':'Dynamic yoga that also builds strength.','Yoga Caderas Libres':'Yoga Open Hips','Para soltar la cadera después de estar sentada.':'To release your hips after sitting.','Yoga Anti-estrés':'Anti-stress Yoga','Respiración lenta y posturas que calman.':'Slow breathing and calming poses.','Yoga Equilibrio':'Balance Yoga','Estabilidad, foco y core.':'Stability, focus and core.',
 'Pesas · Glúteos y piernas':'Weights · Glutes & Legs','Fuerza para el tren inferior. 3 series de cada uno.':'Lower-body strength. 3 sets of each.','Pesas · Tren superior':'Weights · Upper Body','Hombros, espalda y brazos.':'Shoulders, back and arms.','Pesas · Full Body':'Weights · Full Body','Todo el cuerpo en una sesión.':'Your whole body in one session.','Brazos y hombros':'Arms & Shoulders','Brazos tonificados y hombros definidos.':'Toned arms and defined shoulders.','Glúteos con banda':'Banded Glutes','Activación y fuerza de glúteo con banda.':'Glute activation and strength with a band.','Kettlebell Full Body':'Kettlebell Full Body','Circuito de 3 rondas que sube pulsaciones.':'A 3-round circuit that raises your heart rate.','Full Body Sculpt':'Full Body Sculpt','3 rondas por tiempo con mancuernas livianas.':'3 timed rounds with light dumbbells.',
@@ -1910,7 +1925,7 @@ EN={
 'Moverte de forma regular ayuda con la ansiedad, el ánimo y el sueño.':'Moving regularly helps with anxiety, mood and sleep.','Cualquier movimiento suma: algo de actividad siempre es mejor que nada.':'Every bit of movement counts: some activity is always better than none.','La meta base son 150 minutos por semana de actividad moderada.':'The baseline goal is 150 minutes a week of moderate activity.',
 };
 const days=n=>+n===1?'day':'days';
-RX=[[/^Entrenamiento de hoy: (\d+) (clase|clases) · (\d+) min$/,(m,a,b,c)=>`Today's workouts: ${a} ${a==='1'?'class':'classes'} · ${c} min`],[/^En reposo (\d+)$/,'At rest $1'],[/^Vida diaria (\d+)$/,'Daily life $1'],[/^Entrenamiento (\d+)$/,'Workout $1'],[/^(\d+) min · ~(\d+) kcal( · ⏱)?$/,'$1 min · ~$2 kcal$3'],[/^(\d+) min · ≈ (\d+) kcal · (\d+) ejercicios( · (\d+) rondas)?( · descanso (.+))?$/,(m,a,k,b,c,d,e,f)=>`${a} min · ≈ ${k} kcal · ${b} exercises${d?` · ${d} rounds`:''}${f?` · rest ${f}`:''}`],
+RX=[[/^No encontré rutinas con “(.+)”\.$/,'No routines found for “$1”.'],[/^Entrenamiento de hoy: (\d+) (clase|clases) · (\d+) min$/,(m,a,b,c)=>`Today's workouts: ${a} ${a==='1'?'class':'classes'} · ${c} min`],[/^En reposo (\d+)$/,'At rest $1'],[/^Vida diaria (\d+)$/,'Daily life $1'],[/^Entrenamiento (\d+)$/,'Workout $1'],[/^(\d+) min · ~(\d+) kcal( · ⏱)?$/,'$1 min · ~$2 kcal$3'],[/^(\d+) min · ≈ (\d+) kcal · (\d+) ejercicios( · (\d+) rondas)?( · descanso (.+))?$/,(m,a,k,b,c,d,e,f)=>`${a} min · ≈ ${k} kcal · ${b} exercises${d?` · ${d} rounds`:''}${f?` · rest ${f}`:''}`],
  [/^Hola, (.+)$/,(m,a)=>'Hi, '+a],
  [/^([^\d\s]+) (\d+) de ([^\d\s]+)$/,(m,d,n,mo)=>`${d}, ${mo} ${n}`],
  [/^Paso (\d) de (\d)( · opcional)?$/,(m,a,b,o)=>`Step ${a} of ${b}${o?' · optional':''}`],
