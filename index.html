@@ -675,6 +675,9 @@ function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isA
     {const r=out.routines.find(x=>x.key==='elong_split'),sp=out.split||{stage:1};if(r&&r.splitStage!==sp.stage){r.items=SPLIT[sp.stage-1].items.map(([id,secs,sets])=>({id:uid(),exId:id,mode:'time',secs,reps:12,sets:sets||1,weight:''}));r.splitStage=sp.stage;r.rest=5;r.setRest=5;r.rounds=1;r.desc='Programa progresivo para el split frontal y el lateral. Hacelo todos los días.'}}
     return out}}catch(e){}return defaults()}
 let S=load();
+const BUILD='1798220522';
+function checkUpdate(){if(isNative()||location.protocol==='file:')return;fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.v&&d.v!==BUILD){const k='mova.upd.'+d.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+d.v)}}).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,1500);
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('No se pudo guardar: falta espacio')}}
 let PH={};try{PH=JSON.parse(localStorage.getItem(LSP))||{}}catch(e){}
 function savePhotos(){try{localStorage.setItem(LSP,JSON.stringify(PH));return true}catch(e){return false}}
